@@ -58,9 +58,9 @@ function Starfield() {
   }, []);
 
   return (
-    <Points geometry={geometry}>
-      <PointsMaterial color="#AFCBFF" size={0.035} transparent opacity={0.7} />
-    </Points>
+    <points geometry={geometry}>
+      <pointsMaterial color="#AFCBFF" size={0.035} transparent opacity={0.7} />
+    </points>
   );
 }
 
