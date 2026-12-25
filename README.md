@@ -17,10 +17,10 @@ GALAXY ENGINE is an offline-first Android 3D procedural galaxy generator. It is 
 ## Planned MVP
 
 - [x] TypeScript domain model and seeded random generator
-- [x] Spiral galaxy particle generator
-- [x] Initial 3D scene and camera controls
-- [ ] Galaxy presets: spiral, barred, elliptical, irregular
-- [ ] Core glow, dust lanes, and cinematic starfield
+- [x] Procedural particle generator with four morphology modes
+- [x] Initial 3D particle scene
+- [ ] Interactive camera orbit and zoom
+- [ ] Core glow, dust lanes, and cinematic starfield improvements
 - [ ] Parameter studio and seed controls
 - [ ] Local gallery and PNG export
 - [ ] Android performance profiling and APK release
@@ -51,10 +51,11 @@ npx eas-cli build:configure
 npx eas-cli build --profile development --platform android
 ```
 
-Run static checks:
+Run static checks and unit tests:
 
 ```bash
 npm run typecheck
+npm test
 npx expo-doctor
 ```
 
@@ -64,7 +65,7 @@ npx expo-doctor
 src/
   app/                 Screens and app composition
   components/          3D rendering components
-  domain/galaxy/       Pure procedural generation logic
+  domain/galaxy/       Pure procedural generation logic and tests
   features/studio/     Studio interaction and state
   infrastructure/      Persistence and platform adapters
   theme/               Design tokens
