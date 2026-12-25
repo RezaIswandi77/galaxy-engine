@@ -33,9 +33,19 @@ jobs:
         with:
           packages: ''
 
+      - name: Install Android CLI
+        run: |
+          curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+          ANDROID_CLI="$(find "$HOME/.android" -type f -name android -perm -111 -print -quit)"
+          if [ -z "$ANDROID_CLI" ]; then
+            echo "::error::Android CLI installation did not produce an executable."
+            exit 1
+          fi
+          echo "ANDROID_CLI=$ANDROID_CLI" >> "$GITHUB_ENV"
+
       - name: Install Android SDK packages
         run: |
-          sdkmanager --install --channel=3 "platforms;android-37"
+          "$ANDROID_CLI" --sdk="$ANDROID_HOME" sdk install --canary platforms/android-37
           sdkmanager --install "platform-tools" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
 
       - name: Install JavaScript dependencies
