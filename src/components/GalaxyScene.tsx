@@ -90,7 +90,6 @@ export function GalaxyScene({ config }: { config: GalaxyConfig }) {
     <Canvas
       camera={{ position: [0, 8, 13], fov: 48 }}
       gl={{ antialias: false, alpha: false }}
-      dpr={[1, 1.5]}
     >
       <color attach="background" args={["#030611"]} />
       <ambientLight intensity={0.7} />
