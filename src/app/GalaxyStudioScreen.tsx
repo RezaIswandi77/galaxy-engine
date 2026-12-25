@@ -9,6 +9,7 @@ import {
   View
 } from "react-native";
 import { GalaxyScene } from "../components/GalaxyScene";
+import { GALAXY_PRESETS } from "../domain/galaxy/presets";
 import { randomSeed } from "../domain/galaxy/random";
 import {
   DEFAULT_GALAXY_CONFIG,
@@ -28,45 +29,6 @@ const PALETTES = [
   { name: "Nebula", inner: "#FFC1E8", outer: "#8B78FF", accent: "#D7B7FF" },
   { name: "Ember", inner: "#FFE0A3", outer: "#F06A55", accent: "#FFB18A" },
   { name: "Arctic", inner: "#D5F5FF", outer: "#4A9CDA", accent: "#9BE6FF" }
-];
-
-const PRESETS: {
-  name: string;
-  detail: string;
-  config: Partial<GalaxyConfig>;
-}[] = [
-  {
-    name: "MILKY WAY",
-    detail: "Balanced spiral · four arms",
-    config: {
-      type: "spiral", arms: 4, particleCount: 7500, radius: 9,
-      thickness: 0.12, colorInner: "#FFD6A0", colorOuter: "#769BFF"
-    }
-  },
-  {
-    name: "DEEP NEBULA",
-    detail: "Violet stellar cloud",
-    config: {
-      type: "spiral", arms: 5, particleCount: 10000, radius: 10,
-      thickness: 0.2, colorInner: "#FFC1E8", colorOuter: "#8B78FF"
-    }
-  },
-  {
-    name: "ANCIENT",
-    detail: "Dense elliptical formation",
-    config: {
-      type: "elliptical", arms: 3, particleCount: 7500, radius: 8.5,
-      thickness: 0.32, colorInner: "#FFE0A3", colorOuter: "#F06A55"
-    }
-  },
-  {
-    name: "CHAOS",
-    detail: "Irregular stellar structure",
-    config: {
-      type: "irregular", arms: 3, particleCount: 4800, radius: 10,
-      thickness: 0.28, colorInner: "#D5F5FF", colorOuter: "#4A9CDA"
-    }
-  }
 ];
 
 function Stepper({
@@ -173,7 +135,7 @@ export function GalaxyStudioScreen() {
 
         <Text style={styles.fieldLabel}>QUICK PRESETS</Text>
         <View style={styles.presetGrid}>
-          {PRESETS.map((preset) => (
+          {GALAXY_PRESETS.map((preset) => (
             <Pressable
               key={preset.name}
               accessibilityRole="button"
