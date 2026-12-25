@@ -14,6 +14,8 @@ jobs:
     name: Build Android APK and Play Store AAB
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      HAS_UPLOAD_SIGNING: ${{ secrets.GALAXY_UPLOAD_KEYSTORE_BASE64 != '' && secrets.GALAXY_UPLOAD_STORE_PASSWORD != '' && secrets.GALAXY_UPLOAD_KEY_ALIAS != '' && secrets.GALAXY_UPLOAD_KEY_PASSWORD != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -59,7 +61,7 @@ jobs:
         run: npx expo prebuild --platform android --clean
 
       - name: Configure Play upload signing
-        if: ${{ secrets.GALAXY_UPLOAD_KEYSTORE_BASE64 != '' && secrets.GALAXY_UPLOAD_STORE_PASSWORD != '' && secrets.GALAXY_UPLOAD_KEY_ALIAS != '' && secrets.GALAXY_UPLOAD_KEY_PASSWORD != '' }}
+        if: env.HAS_UPLOAD_SIGNING == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.GALAXY_UPLOAD_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.GALAXY_UPLOAD_STORE_PASSWORD }}
@@ -105,7 +107,7 @@ jobs:
           ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
       - name: Build signed Google Play App Bundle
-        if: ${{ secrets.GALAXY_UPLOAD_KEYSTORE_BASE64 != '' && secrets.GALAXY_UPLOAD_STORE_PASSWORD != '' && secrets.GALAXY_UPLOAD_KEY_ALIAS != '' && secrets.GALAXY_UPLOAD_KEY_PASSWORD != '' }}
+        if: env.HAS_UPLOAD_SIGNING == 'true'
         working-directory: android
         run: ./gradlew --no-daemon --stacktrace :app:bundleRelease
 
@@ -129,7 +131,7 @@ jobs:
           retention-days: 30
 
       - name: Upload Google Play AAB artifact
-        if: ${{ secrets.GALAXY_UPLOAD_KEYSTORE_BASE64 != '' && secrets.GALAXY_UPLOAD_STORE_PASSWORD != '' && secrets.GALAXY_UPLOAD_KEY_ALIAS != '' && secrets.GALAXY_UPLOAD_KEY_PASSWORD != '' }}
+        if: env.HAS_UPLOAD_SIGNING == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: galaxy-engine-google-play-aab
