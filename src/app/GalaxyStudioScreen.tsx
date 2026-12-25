@@ -14,7 +14,7 @@ export function GalaxyStudioScreen() {
 
   return (
     <SafeAreaView style={styles.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#030611" />
+      <StatusBar barStyle="light-content" />
       <View style={styles.header}>
         <View>
           <Text style={styles.eyebrow}>PROCEDURAL UNIVERSE LAB</Text>
