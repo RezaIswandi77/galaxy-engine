@@ -156,7 +156,11 @@ export function GalaxyScene({ config }: { config: GalaxyConfig }) {
 
           if (touches.length >= 2) {
             const nextDistance = touchDistance(touches);
-            if (current.pinchStartDistance > 0 && nextDistance > 0) {
+            if (nextDistance > 0) {
+              if (current.pinchStartDistance <= 0) {
+                current.pinchStartDistance = nextDistance;
+                current.startDistance = current.distance;
+              }
               current.distance = Math.max(
                 MIN_DISTANCE,
                 Math.min(
