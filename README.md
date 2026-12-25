@@ -1,51 +1,78 @@
-# GALAXY ENGINE
+# Galaxy Engine
 
 **Create your own universe.**
 
-GALAXY ENGINE is an offline-first Android 3D procedural galaxy generator. It is designed as a creative space-science playground: generate deterministic galaxy structures, tune their parameters, explore them in 3D, and save the configurations you create.
+Galaxy Engine is an offline-first Android application for generating and exploring procedural 3D galaxy structures. It combines deterministic generation controls with a real-time 3D scene in a cinematic, dark interface.
 
-> Engineering alpha. The first installable Android APK has been built successfully. Rendering quality, device compatibility, and performance still need validation on physical Android hardware.
+> **Project status: Early development / engineering alpha.** An installable Android APK has been built and tested on a physical device. Features, rendering quality, device compatibility, and performance are still evolving.
 
-## Product principles
+[Repository](https://github.com/RezaIswandi77/galaxy-engine) · [Latest Android build](https://github.com/RezaIswandi77/galaxy-engine/actions/workflows/android-apk.yml)
 
-- Procedural, not a gallery of pre-rendered images.
-- Deterministic generation: the same seed and configuration produce the same galaxy data.
-- Offline-first: the generation core has no network dependency.
-- Modular engineering: domain generation is independent from rendering and UI.
-- Performance-aware: start with modest particle counts and profile on real devices.
+---
 
-## Current implementation
+## Overview
+
+Galaxy Engine is intended as a creative space-visualization tool—not a scientific galaxy simulator. Users can generate galaxy-like structures from procedural parameters, explore variations, and work with repeatable seeds.
+
+### Current capabilities
+
+- Procedural galaxy generation with seeded randomness.
+- Four initial galaxy morphology modes.
+- Initial real-time 3D particle visualization.
+- Studio controls for seed, density, and visual palette.
+- Offline-first generation core; no network connection is required for generation.
+- Automated Android APK builds through GitHub Actions.
+
+### Development roadmap
 
 - [x] TypeScript domain model and seeded random generator
-- [x] Procedural particle generator with four morphology modes
+- [x] Procedural particle generator and initial morphology modes
 - [x] Initial 3D particle scene
-- [x] Galaxy studio controls, palettes, density and seed controls
+- [x] Studio controls, palettes, density, and seed controls
 - [x] Android native project generation in CI
-- [x] Installable Android APK build and artifact upload
+- [x] Installable Android APK artifact
 - [ ] Interactive camera orbit and zoom
-- [ ] Local gallery and PNG export
-- [ ] Physical-device performance profiling and runtime validation
+- [ ] Local project/gallery persistence
+- [ ] Image export
+- [ ] Broader physical-device compatibility and performance testing
 
-## Stack
+The roadmap describes current project direction and may change as implementation and testing progress.
 
-- Expo SDK 58 / React Native
-- TypeScript
-- Three.js + React Three Fiber
-- Expo GL for native GL integration
-- Expo Build Properties for Android SDK configuration
+---
+
+## Technology
+
+| Layer | Technology |
+| --- | --- |
+| Application | Expo SDK 58, React Native 0.88 |
+| Language | TypeScript |
+| 3D rendering | Three.js, React Three Fiber |
+| Native graphics | Expo GL |
+| Android build | Expo Prebuild, Gradle, GitHub Actions |
 
 ## Getting started
 
-Use Node.js 22.13 or newer.
+### Requirements
+
+- Node.js 22.13 or newer
+- npm
+- Android development environment for native device builds
+
+### Install dependencies
 
 ```bash
 npm install
+```
+
+### Start the development server
+
+```bash
 npx expo start
 ```
 
-For Android 3D rendering, use a native development build rather than assuming Expo Go contains every native module needed by the rendering stack.
+The 3D rendering stack uses native modules. Use a compatible native development build for Android; Expo Go may not include all required native modules.
 
-Run static checks and unit tests:
+### Quality checks
 
 ```bash
 npm run typecheck
@@ -53,69 +80,99 @@ npm test
 npx expo-doctor
 ```
 
-## Build an installable Android APK
+---
 
-The GitHub Actions workflow at **Actions → Android APK** builds the APK directly with Expo Prebuild and Gradle on GitHub-hosted runners. It does not require an Expo account, EAS project, or `EXPO_TOKEN`.
+## Android builds
 
-The workflow runs automatically when changes are pushed to `main`. It can also be started manually from **Actions → Android APK → Run workflow**.
+The **Android Distribution** workflow builds an installable APK from the `main` branch. It runs automatically after a push and can also be started manually from the repository's **Actions** tab.
 
-When the workflow finishes:
+### Download the latest APK
 
-1. Open the successful **Android APK** run.
-2. Find the **Artifacts** section.
-3. Download `galaxy-engine-android-apk`.
-4. Extract the ZIP and install `app-release.apk` on an Android device.
+1. Open [GitHub Actions](https://github.com/RezaIswandi77/galaxy-engine/actions/workflows/android-apk.yml).
+2. Select the latest successful **Android Distribution** run.
+3. Scroll to **Artifacts**.
+4. Download `galaxy-engine-android-apk`.
+5. Extract the ZIP archive. The APK is inside.
+6. Transfer the APK to an Android device and install it.
 
-This is an installable test APK, not a Play Store release-signed build. Runtime rendering and performance still need validation on physical Android hardware.
+Android may ask the user to allow installation from the app used to open the APK. Only install APKs from a source you trust.
 
-## Distribute to testers and Google Play
+**Artifact availability:** GitHub Actions artifacts are temporary. The current workflow retains them for 30 days. Download and store a copy securely if you need to keep a build.
 
-The Android Distribution workflow builds an installable APK on pushes to `main`. The APK is retained as a GitHub Actions artifact for 30 days. Because this project is intended for a limited group of friends, do not attach the APK to a public GitHub Release; download the artifact and share it privately (for example, using cloud storage restricted to invited accounts).
+**Distribution note:** This repository is public, so its source code is publicly visible. The APK is provided as a workflow artifact rather than a public GitHub Release. Anyone who can access the public repository may be able to access its workflow artifacts; do not treat this as private or access-controlled distribution.
 
-A signed Google Play App Bundle (`.aab`) is built only after the repository has all four upload-signing GitHub Actions secrets configured:
+### Build outputs
 
-- `GALAXY_UPLOAD_KEYSTORE_BASE64`: base64-encoded JKS upload keystore
-- `GALAXY_UPLOAD_STORE_PASSWORD`: keystore password
-- `GALAXY_UPLOAD_KEY_ALIAS`: key alias
-- `GALAXY_UPLOAD_KEY_PASSWORD`: key password
+| Artifact | Purpose |
+| --- | --- |
+| `galaxy-engine-android-apk` | Installable Android test build |
+| `galaxy-engine-google-play-aab` | Signed Android App Bundle, generated only when upload-signing secrets are configured |
 
-Create a dedicated upload key and keep the keystore private. For example, on a machine with Java's `keytool`:
+The APK workflow currently uses the Android release build variant with the default debug signing configuration when no upload key is configured. It is suitable for installation and testing, but it is **not a Play Store-ready signed release**.
+
+### Google Play App Bundle (AAB)
+
+To enable the optional signed AAB build, configure these repository secrets:
+
+- `GALAXY_UPLOAD_KEYSTORE_BASE64` — base64-encoded JKS upload keystore
+- `GALAXY_UPLOAD_STORE_PASSWORD` — keystore password
+- `GALAXY_UPLOAD_KEY_ALIAS` — key alias
+- `GALAXY_UPLOAD_KEY_PASSWORD` — key password
+
+Generate a dedicated upload key on a machine with Java's `keytool`:
 
 ```bash
-keytool -genkeypair -v -storetype JKS -keystore galaxy-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias galaxy-upload
+keytool -genkeypair -v -storetype JKS \
+  -keystore galaxy-upload.jks \
+  -keyalg RSA -keysize 2048 \
+  -validity 10000 -alias galaxy-upload
+```
+
+Encode the keystore as Base64:
+
+```bash
 base64 -w 0 galaxy-upload.jks
 ```
 
-Add the four values under **GitHub repository → Settings → Secrets and variables → Actions → New repository secret**. Never commit the keystore, passwords, or their base64 contents. Keep a secure offline backup of the keystore; future Play uploads must use the same upload key unless you go through Google's upload-key reset process.
+Add the values in **Settings → Secrets and variables → Actions → New repository secret**. Never commit the keystore, passwords, or Base64 contents to the repository. Keep a secure offline backup of the keystore; future uploads must use the same upload key unless Google's upload-key reset process is used.
 
-After configuring the secrets, run **Actions → Android Distribution → Run workflow**. Download the `galaxy-engine-google-play-aab` artifact and upload it to **Play Console → Testing → Internal testing → Create new release**. Add your testers' Google Account email addresses, save the track, and share the opt-in link. Internal testing supports up to 100 testers.
+Once configured, run the workflow manually and download `galaxy-engine-google-play-aab`. The app must also be created and configured in Play Console, with Play App Signing enrollment completed, before submitting the bundle.
 
-For direct APK distribution, download the `galaxy-engine-android-apk` artifact and share it privately with your friends. The artifact expires after 30 days, so retain a secure copy if you need it later.
+For a limited friend group, Google Play's **Internal testing** track is a better managed installation experience than sharing APK files. Add testers by Google Account email and share the opt-in link from Play Console.
 
-The APK and AAB are built from the same source. If the signing secrets are absent, the APK build still runs, but no Play-ready AAB is produced. The first Play upload also requires completing the Play Console app setup and Play App Signing enrollment.
+---
 
 ## Architecture
 
+The codebase separates procedural generation from rendering and application UI.
+
 ```text
 src/
-  app/                 Screens and app composition
-  components/          3D rendering components
-  domain/galaxy/       Pure procedural generation logic and tests
-  features/studio/     Studio interaction and state
+  app/                 Application screens and composition
+  components/          Reusable UI and 3D rendering components
+  domain/galaxy/       Galaxy models, generation logic, and tests
+  features/studio/     Studio controls and interaction state
   infrastructure/      Persistence and platform adapters
-  theme/               Design tokens
+  theme/               Design tokens and visual styling
 ```
 
-The domain layer owns galaxy data and generation rules. The renderer consumes generated data; it must not own the generation algorithm. This separation makes the generator independently testable and allows future rendering implementations.
+The domain layer owns galaxy data and generation rules. The renderer consumes generated data rather than owning the generation algorithm. This boundary keeps the core independently testable and leaves room for future rendering implementations.
 
-## Performance strategy
+## Performance and scientific scope
 
-The initial target is a few thousand particles, not millions. Particle count, device GPU capability, frame time, and memory usage must be measured on physical Android devices before increasing visual complexity.
+The initial performance target is a few thousand particles, not millions. Particle count, frame time, GPU behavior, and memory usage must be profiled on a range of physical Android devices before visual complexity is increased.
 
-## Scientific scope
+Galaxy Engine produces artistic procedural visualizations inspired by galaxy morphology. It does **not** currently perform N-body gravitational simulation, model astrophysical evolution, or claim scientific accuracy for real galaxies.
 
-The generated structures are artistic procedural visualizations inspired by galaxy morphology. They are not N-body gravitational simulations or scientifically validated models of real galaxies.
+## Contributing
+
+Issues and focused pull requests are welcome. Before proposing substantial changes, open an issue to discuss the intended behavior or architecture.
+
+When submitting a change, include:
+- A concise explanation of the problem and proposed solution.
+- Relevant test or type-check results.
+- Screenshots or a short recording for visible UI or rendering changes.
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+This project is licensed under the MIT License. See [LICENSE](./LICENSE).
