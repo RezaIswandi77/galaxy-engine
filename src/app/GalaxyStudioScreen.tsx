@@ -113,7 +113,7 @@ export function GalaxyStudioScreen() {
           <Text style={styles.objectName}>GALAXY // {seedLabel.slice(-6)}</Text>
         </View>
         <View pointerEvents="none" style={styles.sceneTopTag}>
-          <Text style={styles.sceneTopText}>3D PARTICLE FIELD</Text>
+          <Text style={styles.sceneTopText}>DRAG TO ORBIT · PINCH TO ZOOM</Text>
         </View>
       </View>
 
