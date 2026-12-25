@@ -87,8 +87,8 @@ jobs:
               }
           """
           s = s.replace("signingConfigs {", "signingConfigs {\n" + signing, 1)
-          pattern = r"(release\\s*\\{[\\s\\S]*?signingConfig\\s+)signingConfigs\\.debug"
-          s, count = re.subn(pattern, r"\\1signingConfigs.release", s, count=1)
+          pattern = r"(release\s*\{[\s\S]*?signingConfig\s+)signingConfigs\.debug"
+          s, count = re.subn(pattern, r"\1signingConfigs.release", s, count=1)
           if count != 1:
               raise SystemExit("Could not switch release build to upload signing config")
           p.write_text(s)
