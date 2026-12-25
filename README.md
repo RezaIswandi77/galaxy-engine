@@ -32,7 +32,7 @@ Galaxy Engine is intended as a creative space-visualization tool—not a scienti
 - [x] One-tap presets for spiral, nebula, elliptical, and irregular galaxy styles
 - [x] Android native project generation in CI
 - [x] Installable Android APK artifact
-- [x] Touch camera orbit and pinch-to-zoom implementation (device validation pending)
+- [x] Touch camera orbit, pinch-to-zoom, and camera recenter implementation (device validation pending)
 - [ ] Local project/gallery persistence
 - [ ] Image export
 - [ ] Broader physical-device compatibility and performance testing
