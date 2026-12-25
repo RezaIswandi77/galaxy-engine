@@ -33,7 +33,7 @@ Galaxy Engine is intended as a creative space-visualization tool—not a scienti
 - [x] Android native project generation in CI
 - [x] Installable Android APK artifact
 - [x] Touch camera orbit, pinch-to-zoom, and camera recenter implementation (device validation pending)
-- [ ] Local project/gallery persistence
+- [x] Offline local project library with save, load, and delete actions
 - [ ] Image export
 - [ ] Broader physical-device compatibility and performance testing
 
