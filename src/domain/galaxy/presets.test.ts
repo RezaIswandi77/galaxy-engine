@@ -15,7 +15,7 @@ test("galaxy presets have unique names and valid partial configurations", () => 
     assert.ok(config.thickness >= 0.04 && config.thickness <= 0.5);
     assert.match(config.colorInner, /^#[0-9a-f]{6}$/i);
     assert.match(config.colorOuter, /^#[0-9a-f]{6}$/i);
-    assert.notEqual(preset.config.seed, DEFAULT_GALAXY_CONFIG.seed);
+    assert.equal("seed" in preset.config, false, "Preset definitions must not pin the random seed");
   }
 });
 
