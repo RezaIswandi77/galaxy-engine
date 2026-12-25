@@ -24,5 +24,7 @@ jobs:
         run: npm test
       - name: Expo dependency check
         run: npx expo install --check
+      - name: Android production bundle
+        run: npm run export:android
       - name: Expo Doctor
         run: npx expo-doctor
