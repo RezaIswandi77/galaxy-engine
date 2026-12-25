@@ -8,7 +8,8 @@
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/domain/galaxy/*.test.ts",
-    "doctor": "expo-doctor"
+    "doctor": "expo-doctor",
+    "export:android": "expo export --platform android"
   },
   "dependencies": {
     "@react-three/fiber": "^9.1.2",
