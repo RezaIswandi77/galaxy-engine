@@ -70,7 +70,7 @@ This is an installable test APK, not a Play Store release-signed build. Runtime 
 
 ## Distribute to testers and Google Play
 
-The Android Distribution workflow builds an installable APK on pushes to `main`. It can also publish that APK as a GitHub Release when a version tag such as `v0.1.0` is pushed.
+The Android Distribution workflow builds an installable APK on pushes to `main`. The APK is retained as a GitHub Actions artifact for 30 days. Because this project is intended for a limited group of friends, do not attach the APK to a public GitHub Release; download the artifact and share it privately (for example, using cloud storage restricted to invited accounts).
 
 A signed Google Play App Bundle (`.aab`) is built only after the repository has all four upload-signing GitHub Actions secrets configured:
 
@@ -90,7 +90,7 @@ Add the four values under **GitHub repository → Settings → Secrets and varia
 
 After configuring the secrets, run **Actions → Android Distribution → Run workflow**. Download the `galaxy-engine-google-play-aab` artifact and upload it to **Play Console → Testing → Internal testing → Create new release**. Add your testers' Google Account email addresses, save the track, and share the opt-in link. Internal testing supports up to 100 testers.
 
-For direct APK distribution, download the `galaxy-engine-android-apk` artifact. To create a stable public download, push a version tag (for example `git tag v0.1.0 && git push origin v0.1.0`); the workflow attaches the APK to a GitHub Release.
+For direct APK distribution, download the `galaxy-engine-android-apk` artifact and share it privately with your friends. The artifact expires after 30 days, so retain a secure copy if you need it later.
 
 The APK and AAB are built from the same source. If the signing secrets are absent, the APK build still runs, but no Play-ready AAB is produced. The first Play upload also requires completing the Play Console app setup and Play App Signing enrollment.
 
