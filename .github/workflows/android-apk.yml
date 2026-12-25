@@ -36,7 +36,7 @@ jobs:
       - name: Install Android CLI
         run: |
           curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
-          ANDROID_CLI="$(find "$HOME/.android" -type f -name android -perm -111 -print -quit)"
+          ANDROID_CLI="$HOME/.local/bin/android"
           if [ -z "$ANDROID_CLI" ]; then
             echo "::error::Android CLI installation did not produce an executable."
             exit 1
