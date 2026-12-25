@@ -18,7 +18,7 @@ Galaxy Engine is intended as a creative space-visualization tool—not a scienti
 
 - Procedural galaxy generation with seeded randomness.
 - Four initial galaxy morphology modes.
-- Initial real-time 3D particle visualization.
+- Initial real-time 3D particle visualization with touch orbit and pinch-to-zoom camera controls (physical-device gesture validation pending).
 - Studio controls for seed, density, and visual palette.
 - Offline-first generation core; no network connection is required for generation.
 - Automated Android APK builds through GitHub Actions.
@@ -31,7 +31,7 @@ Galaxy Engine is intended as a creative space-visualization tool—not a scienti
 - [x] Studio controls, palettes, density, and seed controls
 - [x] Android native project generation in CI
 - [x] Installable Android APK artifact
-- [ ] Interactive camera orbit and zoom
+- [x] Touch camera orbit and pinch-to-zoom implementation (device validation pending)
 - [ ] Local project/gallery persistence
 - [ ] Image export
 - [ ] Broader physical-device compatibility and performance testing
