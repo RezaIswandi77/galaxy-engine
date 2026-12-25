@@ -1,16 +1,17 @@
-name: Android APK
+name: Android Distribution
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    name: Build installable Android APK
+    name: Build Android APK and Play Store AAB
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -37,7 +38,7 @@ jobs:
         run: |
           curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
           ANDROID_CLI="$HOME/.local/bin/android"
-          if [ -z "$ANDROID_CLI" ]; then
+          if [ ! -x "$ANDROID_CLI" ]; then
             echo "::error::Android CLI installation did not produce an executable."
             exit 1
           fi
@@ -57,11 +58,56 @@ jobs:
       - name: Generate native Android project
         run: npx expo prebuild --platform android --clean
 
-      - name: Build installable APK
+      - name: Configure Play upload signing
+        if: ${{ secrets.GALAXY_UPLOAD_KEYSTORE_BASE64 != '' && secrets.GALAXY_UPLOAD_STORE_PASSWORD != '' && secrets.GALAXY_UPLOAD_KEY_ALIAS != '' && secrets.GALAXY_UPLOAD_KEY_PASSWORD != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.GALAXY_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.GALAXY_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.GALAXY_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.GALAXY_UPLOAD_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/galaxy-upload.jks"
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/galaxy-upload.jks"
+          export ANDROID_KEYSTORE_PASSWORD="$STORE_PASSWORD"
+          export ANDROID_KEY_ALIAS="$KEY_ALIAS"
+          export ANDROID_KEY_PASSWORD="$KEY_PASSWORD"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          if "signingConfigs {" not in s:
+              raise SystemExit("Could not locate Android signingConfigs block")
+          signing = """
+              release {
+                  storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+                  storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                  keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+              }
+          """
+          s = s.replace("signingConfigs {", "signingConfigs {\n" + signing, 1)
+          pattern = r"(release\\s*\\{[\\s\\S]*?signingConfig\\s+)signingConfigs\\.debug"
+          s, count = re.subn(pattern, r"\\1signingConfigs.release", s, count=1)
+          if count != 1:
+              raise SystemExit("Could not switch release build to upload signing config")
+          p.write_text(s)
+          PY
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/galaxy-upload.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build installable Android APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:assembleRelease
+
+      - name: Build signed Google Play App Bundle
+        if: ${{ secrets.GALAXY_UPLOAD_KEYSTORE_BASE64 != '' && secrets.GALAXY_UPLOAD_STORE_PASSWORD != '' && secrets.GALAXY_UPLOAD_KEY_ALIAS != '' && secrets.GALAXY_UPLOAD_KEY_PASSWORD != '' }}
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace :app:bundleRelease
 
       - name: Locate APK
         id: apk
@@ -80,4 +126,20 @@ jobs:
           name: galaxy-engine-android-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Upload Google Play AAB artifact
+        if: ${{ secrets.GALAXY_UPLOAD_KEYSTORE_BASE64 != '' && secrets.GALAXY_UPLOAD_STORE_PASSWORD != '' && secrets.GALAXY_UPLOAD_KEY_ALIAS != '' && secrets.GALAXY_UPLOAD_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-engine-google-play-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: ${{ steps.apk.outputs.path }}
