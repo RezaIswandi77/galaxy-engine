@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -20,63 +20,50 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+          yes | sdkmanager --licenses
+
+      - name: Install JavaScript dependencies
         run: npm install
 
-      - name: Check Expo access token
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::Missing EXPO_TOKEN. Add it in GitHub Settings > Secrets and variables > Actions."
-            exit 1
-          fi
+      - name: Validate Expo configuration
+        run: npx expo config --type public
 
-      - name: Link EAS project
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: npx eas-cli@latest init --force --non-interactive
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --clean
 
-      - name: Persist EAS project ID
+      - name: Build installable APK
+        working-directory: android
         run: |
-          if ! git diff --quiet -- app.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add app.json
-            git commit -m "chore: link EAS project"
-            git push
-          fi
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
-      - name: Build Android APK
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: Locate APK
+        id: apk
         run: |
-          npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > "$RUNNER_TEMP/eas-build.json"
-          cat "$RUNNER_TEMP/eas-build.json"
-          BUILD_ID="$(jq -r 'if type == "array" then .[0].id else (.id // .build.id) end' "$RUNNER_TEMP/eas-build.json")"
-          if [ -z "$BUILD_ID" ] || [ "$BUILD_ID" = "null" ]; then
-            echo "::error::Could not read the completed EAS build ID."
-            exit 1
-          fi
-          echo "BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
-
-      - name: Download APK
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          npx eas-cli@latest build:download --build-id "$BUILD_ID" --non-interactive
-          APK_PATH="$(find . -maxdepth 4 -type f -name '*.apk' -print -quit)"
+          APK_PATH="$(find android/app/build/outputs/apk -type f -name '*.apk' -print -quit)"
           if [ -z "$APK_PATH" ]; then
-            echo "::error::EAS completed but no APK file was found."
+            echo "::error::Gradle completed but no APK was found."
             exit 1
           fi
-          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
-        id: download
+          echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
+          ls -lh "$APK_PATH"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: galaxy-engine-android-apk
-          path: ${{ steps.download.outputs.apk_path }}
+          path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
           retention-days: 14
