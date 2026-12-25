@@ -4,7 +4,7 @@
 
 GALAXY ENGINE is an offline-first Android 3D procedural galaxy generator. It is designed as a creative space-science playground: generate deterministic galaxy structures, tune their parameters, explore them in 3D, and save the configurations you create.
 
-> Early engineering foundation. The project is under active development; rendering quality, Android compatibility, and performance still need device validation.
+> Engineering alpha. The first installable Android APK has been built successfully. Rendering quality, device compatibility, and performance still need validation on physical Android hardware.
 
 ## Product principles
 
@@ -14,16 +14,17 @@ GALAXY ENGINE is an offline-first Android 3D procedural galaxy generator. It is 
 - Modular engineering: domain generation is independent from rendering and UI.
 - Performance-aware: start with modest particle counts and profile on real devices.
 
-## Planned MVP
+## Current implementation
 
 - [x] TypeScript domain model and seeded random generator
 - [x] Procedural particle generator with four morphology modes
 - [x] Initial 3D particle scene
+- [x] Galaxy studio controls, palettes, density and seed controls
+- [x] Android native project generation in CI
+- [x] Installable Android APK build and artifact upload
 - [ ] Interactive camera orbit and zoom
-- [ ] Core glow, dust lanes, and cinematic starfield improvements
-- [ ] Parameter studio and seed controls
 - [ ] Local gallery and PNG export
-- [ ] Android performance profiling and APK release
+- [ ] Physical-device performance profiling and runtime validation
 
 ## Stack
 
@@ -31,7 +32,7 @@ GALAXY ENGINE is an offline-first Android 3D procedural galaxy generator. It is 
 - TypeScript
 - Three.js + React Three Fiber
 - Expo GL for native GL integration
-- Expo SQLite (planned for saved configurations)
+- Expo Build Properties for Android SDK configuration
 
 ## Getting started
 
@@ -39,17 +40,10 @@ Use Node.js 22.13 or newer.
 
 ```bash
 npm install
-npx expo install --fix
 npx expo start
 ```
 
-For Android 3D rendering, use a development build rather than assuming Expo Go contains every native module needed by the rendering stack.
-
-```bash
-npx expo install expo-dev-client
-npx eas-cli build:configure
-npx eas-cli build --profile development --platform android
-```
+For Android 3D rendering, use a native development build rather than assuming Expo Go contains every native module needed by the rendering stack.
 
 Run static checks and unit tests:
 
@@ -59,20 +53,20 @@ npm test
 npx expo-doctor
 ```
 
-
 ## Build an installable Android APK
 
-The repository includes a manual GitHub Actions workflow at **Actions → Android APK → Run workflow**. It creates an EAS project link if needed, runs the EAS preview profile (APK), downloads the result, and publishes it as a GitHub Actions artifact.
+The GitHub Actions workflow at **Actions → Android APK** builds the APK directly with Expo Prebuild and Gradle on GitHub-hosted runners. It does not require an Expo account, EAS project, or `EXPO_TOKEN`.
 
-One-time setup:
+The workflow runs automatically when changes are pushed to `main`. It can also be started manually from **Actions → Android APK → Run workflow**.
 
-1. Create an Expo access token at [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens).
-2. In this repository, open **Settings → Secrets and variables → Actions → New repository secret**.
-3. Add a secret named `EXPO_TOKEN` and paste the token value. Never commit the token or paste it into source code.
-4. Open **Actions → Android APK → Run workflow** and start the workflow on `main`.
-5. When the workflow finishes, open its run page and download the `galaxy-engine-android-apk` artifact.
+When the workflow finishes:
 
-The workflow may commit the generated non-secret EAS `projectId` into `app.json` so later builds reuse the same EAS project. APK installation and runtime rendering still need to be checked on a physical Android device.
+1. Open the successful **Android APK** run.
+2. Find the **Artifacts** section.
+3. Download `galaxy-engine-android-apk`.
+4. Extract the ZIP and install `app-release.apk` on an Android device.
+
+This is an installable test APK, not a Play Store release-signed build. Runtime rendering and performance still need validation on physical Android hardware.
 
 ## Architecture
 
