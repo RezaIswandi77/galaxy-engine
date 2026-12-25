@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { Canvas } from "@react-three/fiber/native";
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Points, PointsMaterial } from "three";
-import { generateGalaxy } from "@/domain/galaxy/generateGalaxy";
-import type { GalaxyConfig } from "@/domain/galaxy/types";
+import { generateGalaxy } from "../domain/galaxy/generateGalaxy";
+import type { GalaxyConfig } from "../domain/galaxy/types";
 
 function GalaxyParticles({ config }: { config: GalaxyConfig }) {
   const geometry = useMemo(() => {
