@@ -68,6 +68,32 @@ When the workflow finishes:
 
 This is an installable test APK, not a Play Store release-signed build. Runtime rendering and performance still need validation on physical Android hardware.
 
+## Distribute to testers and Google Play
+
+The Android Distribution workflow builds an installable APK on pushes to `main`. It can also publish that APK as a GitHub Release when a version tag such as `v0.1.0` is pushed.
+
+A signed Google Play App Bundle (`.aab`) is built only after the repository has all four upload-signing GitHub Actions secrets configured:
+
+- `GALAXY_UPLOAD_KEYSTORE_BASE64`: base64-encoded JKS upload keystore
+- `GALAXY_UPLOAD_STORE_PASSWORD`: keystore password
+- `GALAXY_UPLOAD_KEY_ALIAS`: key alias
+- `GALAXY_UPLOAD_KEY_PASSWORD`: key password
+
+Create a dedicated upload key and keep the keystore private. For example, on a machine with Java's `keytool`:
+
+```bash
+keytool -genkeypair -v -storetype JKS -keystore galaxy-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias galaxy-upload
+base64 -w 0 galaxy-upload.jks
+```
+
+Add the four values under **GitHub repository → Settings → Secrets and variables → Actions → New repository secret**. Never commit the keystore, passwords, or their base64 contents. Keep a secure offline backup of the keystore; future Play uploads must use the same upload key unless you go through Google's upload-key reset process.
+
+After configuring the secrets, run **Actions → Android Distribution → Run workflow**. Download the `galaxy-engine-google-play-aab` artifact and upload it to **Play Console → Testing → Internal testing → Create new release**. Add your testers' Google Account email addresses, save the track, and share the opt-in link. Internal testing supports up to 100 testers.
+
+For direct APK distribution, download the `galaxy-engine-android-apk` artifact. To create a stable public download, push a version tag (for example `git tag v0.1.0 && git push origin v0.1.0`); the workflow attaches the APK to a GitHub Release.
+
+The APK and AAB are built from the same source. If the signing secrets are absent, the APK build still runs, but no Play-ready AAB is produced. The first Play upload also requires completing the Play Console app setup and Play App Signing enrollment.
+
 ## Architecture
 
 ```text
