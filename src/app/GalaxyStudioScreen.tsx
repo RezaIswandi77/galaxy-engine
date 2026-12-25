@@ -30,6 +30,45 @@ const PALETTES = [
   { name: "Arctic", inner: "#D5F5FF", outer: "#4A9CDA", accent: "#9BE6FF" }
 ];
 
+const PRESETS: {
+  name: string;
+  detail: string;
+  config: Partial<GalaxyConfig>;
+}[] = [
+  {
+    name: "MILKY WAY",
+    detail: "Balanced spiral · four arms",
+    config: {
+      type: "spiral", arms: 4, particleCount: 7500, radius: 9,
+      thickness: 0.12, colorInner: "#FFD6A0", colorOuter: "#769BFF"
+    }
+  },
+  {
+    name: "DEEP NEBULA",
+    detail: "Violet stellar cloud",
+    config: {
+      type: "spiral", arms: 5, particleCount: 10000, radius: 10,
+      thickness: 0.2, colorInner: "#FFC1E8", colorOuter: "#8B78FF"
+    }
+  },
+  {
+    name: "ANCIENT",
+    detail: "Dense elliptical formation",
+    config: {
+      type: "elliptical", arms: 3, particleCount: 7500, radius: 8.5,
+      thickness: 0.32, colorInner: "#FFE0A3", colorOuter: "#F06A55"
+    }
+  },
+  {
+    name: "CHAOS",
+    detail: "Irregular stellar structure",
+    config: {
+      type: "irregular", arms: 3, particleCount: 4800, radius: 10,
+      thickness: 0.28, colorInner: "#D5F5FF", colorOuter: "#4A9CDA"
+    }
+  }
+];
+
 function Stepper({
   label,
   value,
@@ -132,7 +171,27 @@ export function GalaxyStudioScreen() {
           </Pressable>
         </View>
 
-        <Text style={styles.fieldLabel}>MORPHOLOGY</Text>
+        <Text style={styles.fieldLabel}>QUICK PRESETS</Text>
+        <View style={styles.presetGrid}>
+          {PRESETS.map((preset) => (
+            <Pressable
+              key={preset.name}
+              accessibilityRole="button"
+              accessibilityLabel={`Apply ${preset.name} galaxy preset`}
+              onPress={() => setConfig({
+                ...DEFAULT_GALAXY_CONFIG,
+                ...preset.config,
+                seed: randomSeed()
+              })}
+              style={styles.presetCard}
+            >
+              <Text style={styles.presetName}>{preset.name}</Text>
+              <Text style={styles.presetDetail}>{preset.detail}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Text style={[styles.fieldLabel, { marginTop: 20 }]}>MORPHOLOGY</Text>
         <View style={styles.morphologyGrid}>
           {MORPHOLOGIES.map((item) => {
             const selected = config.type === item.type;
@@ -255,6 +314,10 @@ const styles = StyleSheet.create({
   resetButton: { borderWidth: 1, borderColor: "#344563", borderRadius: 8, paddingHorizontal: 11, paddingVertical: 7 },
   resetText: { color: "#AFC1E1", fontSize: 8, fontWeight: "800", letterSpacing: 1 },
   fieldLabel: { color: "#7185A6", fontSize: 8, letterSpacing: 1.4, fontWeight: "800", marginBottom: 10 },
+  presetGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  presetCard: { width: "48%", flexGrow: 1, minHeight: 58, justifyContent: "center", backgroundColor: "#0B1830", borderWidth: 1, borderColor: "#2A3E60", borderRadius: 10, paddingHorizontal: 11, paddingVertical: 9 },
+  presetName: { color: "#E2ECFF", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  presetDetail: { color: "#8094B6", fontSize: 8, marginTop: 5 },
   morphologyGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   morphologyCard: { width: "48%", flexGrow: 1, backgroundColor: "#091226", borderWidth: 1, borderColor: "#1B2B47", borderRadius: 10, padding: 11 },
   morphologyCardActive: { backgroundColor: "#13213B", borderColor: "#7D9DD7" },
