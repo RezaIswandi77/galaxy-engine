@@ -32,7 +32,7 @@ export interface GeneratedGalaxy {
 export const DEFAULT_GALAXY_CONFIG: GalaxyConfig = {
   seed: 20261225,
   type: "spiral",
-  particleCount: 6500,
+  particleCount: 4800,
   arms: 4,
   radius: 8,
   rotation: 1.35,
