@@ -127,7 +127,7 @@ function Starfield() {
   );
 }
 
-export function GalaxyScene({ config }: { config: GalaxyConfig }) {
+export function GalaxyScene({ config, resetKey }: { config: GalaxyConfig; resetKey: number }) {
   const orbit = useRef<OrbitState>({
     azimuth: 0,
     polar: Math.acos(8 / INITIAL_DISTANCE),
@@ -137,6 +137,18 @@ export function GalaxyScene({ config }: { config: GalaxyConfig }) {
     startDistance: INITIAL_DISTANCE,
     pinchStartDistance: 0
   });
+
+  useEffect(() => {
+    const current = orbit.current;
+    const initialPolar = Math.acos(8 / INITIAL_DISTANCE);
+    current.azimuth = 0;
+    current.polar = initialPolar;
+    current.distance = INITIAL_DISTANCE;
+    current.startAzimuth = 0;
+    current.startPolar = initialPolar;
+    current.startDistance = INITIAL_DISTANCE;
+    current.pinchStartDistance = 0;
+  }, [resetKey]);
 
   const gestures = useMemo(
     () =>
