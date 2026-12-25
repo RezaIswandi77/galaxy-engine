@@ -1,10 +1,18 @@
-import { useMemo } from "react";
-import { Canvas } from "@react-three/fiber/native";
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color } from "three";
+import { useMemo, useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber/native";
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Group
+} from "three";
+import { createRandom } from "../domain/galaxy/random";
 import { generateGalaxy } from "../domain/galaxy/generateGalaxy";
 import type { GalaxyConfig } from "../domain/galaxy/types";
 
 function GalaxyParticles({ config }: { config: GalaxyConfig }) {
+  const group = useRef<Group>(null);
   const geometry = useMemo(() => {
     const particles = generateGalaxy(config);
     const positions = new Float32Array(particles.length * 3);
@@ -28,29 +36,36 @@ function GalaxyParticles({ config }: { config: GalaxyConfig }) {
     return buffer;
   }, [config]);
 
+  useFrame((_, delta) => {
+    if (group.current) group.current.rotation.y += delta * 0.025;
+  });
+
   return (
-    <points geometry={geometry}>
-      <pointsMaterial
-        size={0.055}
-        vertexColors
-        transparent
-        opacity={0.92}
-        depthWrite={false}
-        sizeAttenuation
-        blending={AdditiveBlending}
-      />
-    </points>
+    <group ref={group}>
+      <points geometry={geometry}>
+        <pointsMaterial
+          size={0.055}
+          vertexColors
+          transparent
+          opacity={0.92}
+          depthWrite={false}
+          sizeAttenuation
+          blending={AdditiveBlending}
+        />
+      </points>
+    </group>
   );
 }
 
 function Starfield() {
   const geometry = useMemo(() => {
+    const random = createRandom(20261225);
     const positions = new Float32Array(900 * 3);
     for (let index = 0; index < 900; index += 1) {
       const offset = index * 3;
-      positions[offset] = (Math.random() - 0.5) * 65;
-      positions[offset + 1] = (Math.random() - 0.5) * 65;
-      positions[offset + 2] = (Math.random() - 0.5) * 65;
+      positions[offset] = (random() - 0.5) * 65;
+      positions[offset + 1] = (random() - 0.5) * 65;
+      positions[offset + 2] = (random() - 0.5) * 65;
     }
     const buffer = new BufferGeometry();
     buffer.setAttribute("position", new BufferAttribute(positions, 3));
@@ -59,14 +74,24 @@ function Starfield() {
 
   return (
     <points geometry={geometry}>
-      <pointsMaterial color="#AFCBFF" size={0.035} transparent opacity={0.7} />
+      <pointsMaterial
+        color="#AFCBFF"
+        size={0.035}
+        transparent
+        opacity={0.7}
+        depthWrite={false}
+      />
     </points>
   );
 }
 
 export function GalaxyScene({ config }: { config: GalaxyConfig }) {
   return (
-    <Canvas camera={{ position: [0, 8, 13], fov: 48 }} gl={{ antialias: false, alpha: false }}>
+    <Canvas
+      camera={{ position: [0, 8, 13], fov: 48 }}
+      gl={{ antialias: false, alpha: false }}
+      dpr={[1, 1.5]}
+    >
       <color attach="background" args={["#030611"]} />
       <ambientLight intensity={0.7} />
       <GalaxyParticles config={config} />
