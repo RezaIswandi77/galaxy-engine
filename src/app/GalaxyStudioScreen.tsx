@@ -80,6 +80,7 @@ function Stepper({
 
 export function GalaxyStudioScreen() {
   const [config, setConfig] = useState<GalaxyConfig>(DEFAULT_GALAXY_CONFIG);
+  const [cameraResetKey, setCameraResetKey] = useState(0);
   const seedLabel = useMemo(() => config.seed.toString(), [config.seed]);
   const activePalette = PALETTES.find(
     (palette) => palette.inner === config.colorInner && palette.outer === config.colorOuter
@@ -108,11 +109,19 @@ export function GalaxyStudioScreen() {
       </View>
 
       <View style={styles.scene}>
-        <GalaxyScene config={config} />
+        <GalaxyScene config={config} resetKey={cameraResetKey} />
         <View pointerEvents="none" style={styles.sceneOverlay}>
           <Text style={styles.objectLabel}>GENERATED OBJECT · {config.type.toUpperCase()}</Text>
           <Text style={styles.objectName}>GALAXY // {seedLabel.slice(-6)}</Text>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Recenter galaxy camera"
+          onPress={() => setCameraResetKey((current) => current + 1)}
+          style={styles.cameraResetButton}
+        >
+          <Text style={styles.cameraResetText}>RE-CENTER</Text>
+        </Pressable>
         <View pointerEvents="none" style={styles.sceneTopTag}>
           <Text style={styles.sceneTopText}>DRAG TO ORBIT · PINCH TO ZOOM</Text>
         </View>
@@ -264,6 +273,8 @@ const styles = StyleSheet.create({
   statusText: { color: "#8BE3CD", fontSize: 8, letterSpacing: 1, fontWeight: "700" },
   scene: { flex: 1, minHeight: 220, maxHeight: 390, overflow: "hidden", marginHorizontal: 10, borderRadius: 18, borderWidth: 1, borderColor: "#18243A" },
   sceneOverlay: { position: "absolute", left: 15, bottom: 14 },
+  cameraResetButton: { position: "absolute", left: 12, top: 12, borderRadius: 5, paddingHorizontal: 9, paddingVertical: 6, backgroundColor: "rgba(8,16,34,0.82)", borderWidth: 1, borderColor: "#344563" },
+  cameraResetText: { color: "#C5D5F2", fontSize: 7, letterSpacing: 1, fontWeight: "800" },
   objectLabel: { color: "#8194B5", fontSize: 7, letterSpacing: 1.5 },
   objectName: { color: "#E0E9FF", fontSize: 11, fontWeight: "700", letterSpacing: 1, marginTop: 4 },
   sceneTopTag: { position: "absolute", right: 12, top: 12, borderRadius: 5, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: "rgba(8,16,34,0.72)" },
