@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { SafeAreaView, StatusBar, StyleSheet, Text, Pressable, View } from "react-native";
-import { GalaxyScene } from "@/components/GalaxyScene";
-import { randomSeed } from "@/domain/galaxy/random";
-import { DEFAULT_GALAXY_CONFIG, type GalaxyConfig } from "@/domain/galaxy/types";
+import { GalaxyScene } from "../components/GalaxyScene";
+import { randomSeed } from "../domain/galaxy/random";
+import { DEFAULT_GALAXY_CONFIG, type GalaxyConfig } from "../domain/galaxy/types";
 
 export function GalaxyStudioScreen() {
   const [config, setConfig] = useState<GalaxyConfig>(DEFAULT_GALAXY_CONFIG);
