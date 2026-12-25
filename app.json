@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Galaxy Engine",
+    "slug": "galaxy-engine",
+    "scheme": "galaxyengine",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.rezaiswandi.galaxyengine",
+      "versionCode": 1,
+      "permissions": []
+    },
+    "plugins": [
+      "expo-gl"
+    ]
+  }
+}
