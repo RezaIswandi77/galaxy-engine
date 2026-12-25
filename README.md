@@ -59,6 +59,21 @@ npm test
 npx expo-doctor
 ```
 
+
+## Build an installable Android APK
+
+The repository includes a manual GitHub Actions workflow at **Actions → Android APK → Run workflow**. It creates an EAS project link if needed, runs the EAS preview profile (APK), downloads the result, and publishes it as a GitHub Actions artifact.
+
+One-time setup:
+
+1. Create an Expo access token at [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens).
+2. In this repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+3. Add a secret named `EXPO_TOKEN` and paste the token value. Never commit the token or paste it into source code.
+4. Open **Actions → Android APK → Run workflow** and start the workflow on `main`.
+5. When the workflow finishes, open its run page and download the `galaxy-engine-android-apk` artifact.
+
+The workflow may commit the generated non-secret EAS `projectId` into `app.json` so later builds reuse the same EAS project. APK installation and runtime rendering still need to be checked on a physical Android device.
+
 ## Architecture
 
 ```text
