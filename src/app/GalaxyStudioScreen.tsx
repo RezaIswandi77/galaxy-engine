@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -10,6 +11,12 @@ import {
 } from "react-native";
 import { GalaxyScene } from "../components/GalaxyScene";
 import { GALAXY_PRESETS } from "../domain/galaxy/presets";
+import {
+  deleteGalaxyProject,
+  listGalaxyProjects,
+  saveGalaxyProject,
+  type GalaxyProject
+} from "../infrastructure/galaxyProjectStorage";
 import { randomSeed } from "../domain/galaxy/random";
 import {
   DEFAULT_GALAXY_CONFIG,
@@ -81,6 +88,8 @@ function Stepper({
 export function GalaxyStudioScreen() {
   const [config, setConfig] = useState<GalaxyConfig>(DEFAULT_GALAXY_CONFIG);
   const [cameraResetKey, setCameraResetKey] = useState(0);
+  const [savedProjects, setSavedProjects] = useState<GalaxyProject[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
   const seedLabel = useMemo(() => config.seed.toString(), [config.seed]);
   const activePalette = PALETTES.find(
     (palette) => palette.inner === config.colorInner && palette.outer === config.colorOuter
@@ -93,6 +102,61 @@ export function GalaxyStudioScreen() {
   const reset = () => setConfig({ ...DEFAULT_GALAXY_CONFIG, seed: randomSeed() });
   const particleSteps = [2500, 4800, 7500, 10000];
   const currentParticleStep = particleSteps.indexOf(config.particleCount);
+
+  useEffect(() => {
+    let active = true;
+    listGalaxyProjects()
+      .then((projects) => {
+        if (active) setSavedProjects(projects);
+      })
+      .catch(() => {
+        if (active) Alert.alert("Library unavailable", "Saved projects could not be loaded.");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const saveCurrentProject = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      await saveGalaxyProject(config);
+      setSavedProjects(await listGalaxyProjects());
+      Alert.alert("Universe saved", "Your galaxy is stored on this device.");
+    } catch {
+      Alert.alert("Save failed", "The project could not be saved. Check available device storage.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const loadProject = (project: GalaxyProject) => {
+    setConfig({ ...project.config });
+    setCameraResetKey((current) => current + 1);
+  };
+
+  const confirmDeleteProject = (project: GalaxyProject) => {
+    Alert.alert(
+      "Delete saved universe?",
+      `Remove ${project.name} from this device?`,
+      [
+        { text: "CANCEL", style: "cancel" },
+        {
+          text: "DELETE",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteGalaxyProject(project.id);
+              setSavedProjects(await listGalaxyProjects());
+            } catch {
+              Alert.alert("Delete failed", "The saved project could not be deleted.");
+            }
+          }
+        }
+      ]
+    );
+  };
 
   return (
     <SafeAreaView style={styles.root}>
@@ -255,6 +319,48 @@ export function GalaxyStudioScreen() {
           <Pressable accessibilityRole="button" onPress={regenerate} style={styles.primaryButton}>
             <Text style={styles.primaryText}>✦  GENERATE NEW UNIVERSE</Text>
           </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            disabled={isSaving}
+            onPress={saveCurrentProject}
+            style={[styles.saveButton, isSaving && styles.disabledButton]}
+          >
+            <Text style={styles.saveButtonText}>{isSaving ? "SAVING..." : "SAVE TO MY UNIVERSES"}</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.savedSection}>
+          <View style={styles.paletteHeader}>
+            <Text style={styles.fieldLabel}>MY UNIVERSES</Text>
+            <Text style={styles.paletteCurrent}>{savedProjects.length} / 30</Text>
+          </View>
+          {savedProjects.length === 0 ? (
+            <Text style={styles.emptyLibrary}>Your saved galaxies will appear here.</Text>
+          ) : (
+            savedProjects.map((project) => (
+              <View key={project.id} style={styles.savedProjectRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Load ${project.name}`}
+                  onPress={() => loadProject(project)}
+                  style={styles.savedProjectLoad}
+                >
+                  <Text style={styles.savedProjectName}>{project.name}</Text>
+                  <Text style={styles.savedProjectMeta}>
+                    {project.config.type.toUpperCase()} · {project.config.particleCount.toLocaleString()} STARS
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${project.name}`}
+                  onPress={() => confirmDeleteProject(project)}
+                  style={styles.savedProjectDelete}
+                >
+                  <Text style={styles.savedProjectDeleteText}>DELETE</Text>
+                </Pressable>
+              </View>
+            ))
+          )}
         </View>
 
         <Text style={styles.footer}>LOCAL GENERATION · NO NETWORK REQUIRED · BUILD 0.1.0</Text>
@@ -312,6 +418,16 @@ const styles = StyleSheet.create({
   paletteButtonActive: { borderColor: "#9CB7E8", backgroundColor: "#142440" },
   swatch: { width: 13, height: 13, borderRadius: 7 },
   generatePanel: { marginTop: 24, padding: 13, borderRadius: 12, backgroundColor: "#091226", borderWidth: 1, borderColor: "#1B2B47" },
+  saveButton: { marginTop: 8, paddingVertical: 12, alignItems: "center", borderRadius: 8, borderWidth: 1, borderColor: "#40577D", backgroundColor: "#101F38" },
+  saveButtonText: { color: "#C6D8F8", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
+  savedSection: { marginTop: 22 },
+  emptyLibrary: { color: "#647A9D", fontSize: 9, paddingVertical: 12 },
+  savedProjectRow: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#1B2B47", borderRadius: 9, backgroundColor: "#081226", marginBottom: 7 },
+  savedProjectLoad: { flex: 1, paddingHorizontal: 11, paddingVertical: 11 },
+  savedProjectName: { color: "#DDE8FF", fontSize: 9, fontWeight: "800", letterSpacing: 0.8 },
+  savedProjectMeta: { color: "#7185A6", fontSize: 7, marginTop: 5, letterSpacing: 0.7 },
+  savedProjectDelete: { paddingHorizontal: 11, paddingVertical: 12 },
+  savedProjectDeleteText: { color: "#D18A91", fontSize: 7, fontWeight: "800", letterSpacing: 0.8 },
   seedInfo: { marginBottom: 12 },
   seedValue: { color: "#D7E3FA", fontSize: 11, letterSpacing: 1, fontVariant: ["tabular-nums"] },
   primaryButton: { backgroundColor: "#DDE8FF", borderRadius: 9, paddingVertical: 14, alignItems: "center" },
