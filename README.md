@@ -1,9 +1,8 @@
 # GALAXY ENGINE
 
 <div align="center">
-  <h3>CREATE YOUR OWN UNIVERSE.</h3>
-  <p><strong>A cinematic, procedural 3D galaxy generator for Android.</strong></p>
-  <p>Generate. Explore. Customize. Save.</p>
+  <h3>Procedural 3D galaxy visuals for Android.</h3>
+  <p>Generate a scene, adjust its parameters, and save configurations locally.</p>
   <p>
     <a href="https://github.com/RezaIswandi77/galaxy-engine/actions/workflows/android-apk.yml"><img src="https://github.com/RezaIswandi77/galaxy-engine/actions/workflows/android-apk.yml/badge.svg" alt="Android Distribution" /></a>
     <a href="https://github.com/RezaIswandi77/galaxy-engine/actions/workflows/quality.yml"><img src="https://github.com/RezaIswandi77/galaxy-engine/actions/workflows/quality.yml/badge.svg" alt="Quality Checks" /></a>
@@ -26,9 +25,9 @@
 
 ## What is Galaxy Engine?
 
-Galaxy Engine is an offline-first Android application for creating and exploring procedural galaxy-inspired structures in a real-time 3D scene.
+Galaxy Engine is an offline-first Android app for generating and exploring galaxy-inspired 3D scenes. Generation is procedural: users can adjust parameters, try different visual presets, and save configurations on the device.
 
-It is built around a simple idea: make procedural space visualization interactive and accessible on an Android device. Users can adjust generation parameters, explore different visual styles, and keep their favorite generated configurations locally.
+The visuals are artistic interpretations. They are not intended to model the physical evolution of real galaxies.
 
 Galaxy Engine is an **artistic procedural visualization tool**, not an astrophysics simulator.
 
