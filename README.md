@@ -31,6 +31,25 @@ The visuals are artistic interpretations. They are not intended to model the phy
 
 Galaxy Engine is an **artistic procedural visualization tool**, not an astrophysics simulator.
 
+## Screenshots
+
+The screenshots below show different procedural galaxy configurations generated in Galaxy Engine.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/screenshots/Screenshot_2026-12-27-12-16-43-33_70cd7e485c2bee4442cd3c096e8cbb68.jpg" alt="Galaxy Engine — first procedural galaxy configuration" width="280" />
+      <br />
+      <sub>Procedural galaxy configuration</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/screenshots/Screenshot_2026-12-27-12-17-20-76_70cd7e485c2bee4442cd3c096e8cbb68.jpg" alt="Galaxy Engine — alternate procedural galaxy configuration" width="280" />
+      <br />
+      <sub>Alternate morphology and particle settings</sub>
+    </td>
+  </tr>
+</table>
+
 ## Features
 
 | Capability | Current implementation |
