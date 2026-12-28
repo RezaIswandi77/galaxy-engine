@@ -3,7 +3,7 @@ name: Android Distribution
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, design/holographic-hud-app-icons]
 
 permissions:
   contents: write
