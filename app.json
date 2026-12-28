@@ -17,7 +17,8 @@
             "extraProguardRules": "-keep class expo.modules.gl.** { *; }"
           }
         }
-      ]
+      ],
+      "./plugins/withHolographicHudIcon"
     ],
     "android": {
       "package": "com.rezaiswandi.galaxyengine",
